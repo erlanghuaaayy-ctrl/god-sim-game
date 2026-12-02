@@ -391,7 +391,7 @@ export class Renderer {
     let r = 0;
     if (tool.kind === 'paint') { color = '#ffd76e'; r = tool.size - 1; }
     if (tool.kind === 'spawn') color = '#7ce07c';
-    if (tool.kind === 'god') {
+    if (tool.kind === 'god' && tool.power !== null) {
       color = tool.power === GodPower.Orc || tool.power === GodPower.Naga ? '#a8ff77' : '#ff7654';
       r = tool.power === GodPower.Earthquake ? 5 : tool.power === GodPower.Meteor ? 3 : tool.power === GodPower.Lightning ? 1 : 0;
     }

@@ -181,6 +181,13 @@ html, body {
   background: var(--accent); color: #06140d; border-color: var(--accent);
 }
 .action.primary { border-color: #3d8f74; background: #17392f; }
+.action.god-spawn {
+  width: 100%;
+  min-height: 38px;
+  margin-bottom: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
 .action.danger { border-color: #8a3c3c; background: #3a1d1d; }
 .action.danger:active { background: var(--danger); color: #200; }
 .toolbtn.god { min-height: 44px; }
@@ -279,13 +286,38 @@ html, body {
   border: 1px solid rgba(60,90,115,.55);
   color: var(--muted);
   font-size: 8.5px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
   pointer-events: none;
 }
+.hint-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
 .hint-bar b { color: var(--accent2); }
+.hint-cancel {
+  display: none;
+  flex: none;
+  min-height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--accent2);
+  border-radius: 6px;
+  background: rgba(255,207,92,.14);
+  color: var(--accent2);
+  font: 700 8.5px/1 inherit;
+  font-family: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.hint-cancel.show { display: inline-flex; align-items: center; justify-content: center; }
+.hint-cancel:active { background: var(--accent2); color: #241900; }
 
 /* ---------- Victory ---------- */
 .victory-overlay {

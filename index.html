@@ -61,6 +61,7 @@
           <div class="section-label kingdom-heading"><span>👑 KERAJAAN</span><span id="kingdomCount"></span></div>
           <div id="kingdomList" class="kingdom-list"></div>
           <div class="section-label">INTERVENSI</div>
+          <button class="action primary god-spawn" id="btnGodSpawn">🧑 Manusia</button>
           <div class="btn-grid" id="godBtns"></div>
           <div class="hint-small">Ketuk peta untuk melepaskan kekuatan.</div>
         </div>
@@ -71,7 +72,10 @@
         <div id="logLines"></div>
       </div>
 
-      <div id="hint" class="hint-bar">Pilih alat, lalu ketuk peta. Geser 1 jari untuk menggeser peta saat alat <b>Geser Peta</b> aktif.</div>
+      <div id="hint" class="hint-bar">
+        <span id="hintText">Pilih alat, lalu ketuk peta. Geser 1 jari untuk menggeser peta saat alat <b>Geser Peta</b> aktif.</span>
+        <button class="hint-cancel" id="btnCancelTool">✕ Batal / Mode Geser</button>
+      </div>
 
       <div id="victoryOverlay" class="victory-overlay">
         <div class="victory-card" id="victoryCard">

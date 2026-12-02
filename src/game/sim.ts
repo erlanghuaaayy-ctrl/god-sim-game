@@ -260,10 +260,11 @@ export class Sim {
   }
 
   // ---------------------------------------------------------------- kingdoms
-  spawnKingdomAt(pos: [number, number], quiet = false): boolean {
+  spawnKingdomAt(pos: [number, number], quiet = false, softLandOnly = false): boolean {
     const [x, y] = pos;
     const t = this.world.get(x, y);
     if (!t || t.terrain === Terrain.Water || t.owner !== -1) return false;
+    if (softLandOnly && t.terrain !== Terrain.Grass && t.terrain !== Terrain.Sand) return false;
     const id = this.nextKingdom++;
     const identity = this.uniqueKingdomIdentity(id);
     const k: Kingdom = {

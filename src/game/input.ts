@@ -6,14 +6,17 @@ interface Pointer { x: number; y: number }
 
 /** Pointer Events based input: 1 finger pan/paint, 2 finger pinch zoom + pan. */
 export class Input {
+  private static readonly TAP_SLOP = 10;
   private points = new Map<number, Pointer>();
-  private mode: 'none' | 'pan' | 'paint' | 'action' | 'pinch' = 'none';
+  private mode: 'none' | 'pan' | 'paint' | 'tap' | 'pinch' = 'none';
   private last: Pointer = { x: 0, y: 0 };
+  private start: Pointer = { x: 0, y: 0 };
   private pinch = { dist: 0, x: 0, y: 0 };
   private lastCell = '';
   private velocity = { x: 0, y: 0 };
   private lastMoveTime = 0;
   private inertiaFrame = 0;
+  private tapSuppressed = false;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -24,7 +27,7 @@ export class Input {
     canvas.addEventListener('pointerdown', this.down, { passive: false });
     canvas.addEventListener('pointermove', this.move, { passive: false });
     canvas.addEventListener('pointerup', this.up, { passive: false });
-    canvas.addEventListener('pointercancel', this.up, { passive: false });
+    canvas.addEventListener('pointercancel', this.cancel, { passive: false });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     canvas.addEventListener('wheel', e => {
       e.preventDefault();
@@ -42,17 +45,33 @@ export class Input {
     e.preventDefault();
     this.cancelInertia();
     try { this.canvas.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-    this.points.set(e.pointerId, this.local(e));
+    const p = this.local(e);
+    this.points.set(e.pointerId, p);
     this.lastMoveTime = performance.now();
+
     if (this.points.size === 1) {
-      this.last = this.local(e);
+      this.last = p;
+      this.start = p;
+      this.tapSuppressed = false;
       const tool = this.getTool();
-      if (tool.kind === 'pan') this.mode = 'pan';
-      else if (tool.kind === 'paint') { this.mode = 'paint'; this.lastCell = ''; this.apply(e); }
-      else { this.mode = 'action'; this.apply(e); }
+      if (tool.kind === 'pan') {
+        this.mode = 'pan';
+      } else if (tool.kind === 'paint') {
+        this.mode = 'paint';
+        this.lastCell = '';
+        this.apply(e);
+      } else {
+        // God power / human deploy only fire on a clean tap (pointerup).
+        this.mode = 'tap';
+        this.lastCell = '';
+      }
     } else if (this.points.size === 2) {
+      // A second finger always cancels the pending tap and starts pinch zoom.
+      this.tapSuppressed = true;
       this.mode = 'pinch';
       this.initPinch();
+    } else {
+      this.tapSuppressed = true;
     }
   };
 
@@ -82,34 +101,63 @@ export class Input {
       const dt = Math.max(8, now - this.lastMoveTime);
       const dx = p.x - this.last.x;
       const dy = p.y - this.last.y;
-      this.renderer.pan(dx, dy);
-      // Smooth velocity estimate (screen px per ms) powers release inertia.
-      this.velocity.x = this.velocity.x * 0.55 + (dx / dt) * 0.45;
-      this.velocity.y = this.velocity.y * 0.55 + (dy / dt) * 0.45;
+      this.panBy(dx, dy, dt);
       this.last = p;
       this.lastMoveTime = now;
     } else if (this.mode === 'paint') {
       this.apply(e);
+    } else if (this.mode === 'tap') {
+      const now = performance.now();
+      const dt = Math.max(8, now - this.lastMoveTime);
+      const dx = p.x - this.last.x;
+      const dy = p.y - this.last.y;
+      this.last = p;
+      this.lastMoveTime = now;
+      if (Math.hypot(p.x - this.start.x, p.y - this.start.y) > Input.TAP_SLOP) {
+        // The finger has travelled too far: this is a camera pan, not a tap.
+        this.mode = 'pan';
+        this.panBy(dx, dy, dt);
+      }
     }
   };
 
+  private cancel = (e: PointerEvent): void => {
+    this.tapSuppressed = true;
+    this.up(e);
+  };
+
   private up = (e: PointerEvent): void => {
+    const p = this.local(e);
+    const isTap = this.mode === 'tap'
+      && !this.tapSuppressed
+      && this.points.size === 1
+      && Math.hypot(p.x - this.start.x, p.y - this.start.y) <= Input.TAP_SLOP;
+    if (isTap) this.apply(e);
+
     const wasPan = this.mode === 'pan';
     this.points.delete(e.pointerId);
     if (this.canvas.hasPointerCapture(e.pointerId)) this.canvas.releasePointerCapture(e.pointerId);
+
     if (this.points.size >= 2) {
+      this.tapSuppressed = true;
       this.mode = 'pinch';
       this.initPinch();
     } else if (this.points.size === 1) {
-      this.mode = this.getTool().kind === 'pan' ? 'pan' : 'none';
-      this.last = [...this.points.values()][0];
+      const remaining = [...this.points.values()][0];
+      this.last = remaining;
+      this.start = remaining;
       this.lastMoveTime = performance.now();
       this.pinch.dist = 0;
       this.velocity.x = 0;
       this.velocity.y = 0;
+      // After a pinch, the leftover finger may pan but must never fire a tap.
+      this.tapSuppressed = true;
+      const kind = this.getTool().kind;
+      this.mode = kind === 'pan' ? 'pan' : kind === 'paint' ? 'paint' : 'tap';
     } else {
       this.mode = 'none';
       this.pinch.dist = 0;
+      this.tapSuppressed = false;
       if (wasPan) this.startInertia();
       else {
         this.velocity.x = 0;
@@ -117,6 +165,13 @@ export class Input {
       }
     }
   };
+
+  private panBy(dx: number, dy: number, dt: number): void {
+    this.renderer.pan(dx, dy);
+    // Smooth velocity estimate (screen px per ms) powers release inertia.
+    this.velocity.x = this.velocity.x * 0.55 + (dx / dt) * 0.45;
+    this.velocity.y = this.velocity.y * 0.55 + (dy / dt) * 0.45;
+  }
 
   /** Let the map glide briefly after a flick, then settle. */
   private startInertia(): void {
@@ -182,8 +237,10 @@ export class Input {
         this.sim.sanitizeAfterPaint();
       }
     } else if (tool.kind === 'spawn') {
-      if (!this.sim.spawnKingdomAt([x, y])) this.sim.log('Spawn hanya bisa di daratan kosong yang belum dimiliki kerajaan.', 'warn');
-    } else if (tool.kind === 'god') {
+      if (!this.sim.spawnKingdomAt([x, y], false, true)) {
+        this.sim.log('Spawn Manusia hanya bisa di petak rumput atau pasir yang kosong.', 'warn');
+      }
+    } else if (tool.kind === 'god' && tool.power !== null) {
       this.sim.cast(tool.power, x, y);
     }
   }

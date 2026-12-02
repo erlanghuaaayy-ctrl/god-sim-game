@@ -154,7 +154,8 @@ export interface Tool {
   kind: 'pan' | 'paint' | 'spawn' | 'god';
   terrain: Terrain;
   size: number;
-  power: GodPower;
+  /**null = tidak ada kekuatan dewa yang dipilih.*/
+  power: GodPower | null;
 }
 
 export const TERRAIN_NAMES = ['Laut', 'Pasir', 'Rumput', 'Hutan', 'Gunung', 'Emas'];

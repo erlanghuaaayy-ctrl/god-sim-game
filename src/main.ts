@@ -3,14 +3,14 @@ import { Sim } from './game/sim';
 import { Renderer } from './game/renderer';
 import { Input } from './game/input';
 import { AppState, UI } from './game/ui';
-import { GodPower, Terrain, Tool } from './game/types';
+import { Terrain, Tool } from './game/types';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const sim = new Sim();
 const renderer = new Renderer(canvas, sim);
 
 const state: AppState = {
-  tool: { kind: 'pan', terrain: Terrain.Grass, size: 1, power: GodPower.Meteor } as Tool,
+  tool: { kind: 'pan', terrain: Terrain.Grass, size: 1, power: null } as Tool,
   speed: 1,
   paused: false,
 };
