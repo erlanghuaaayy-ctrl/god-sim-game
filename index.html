@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1018" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>God Sim — Autonomous Civilization &amp; War</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game"></canvas>
+
+      <div id="topbar">
+        <div class="brand">
+          <span class="brand-icon">✦</span>
+          <div class="brand-text">GOD SIM<small id="stats">0 kingdom · 0 warga</small></div>
+        </div>
+        <div class="toolbar-group" id="timeGroup">
+          <button class="tbtn" id="btnPause" title="Jeda">⏸</button>
+          <button class="tbtn speed active" data-speed="1">1x</button>
+          <button class="tbtn speed" data-speed="2">2x</button>
+          <button class="tbtn speed" data-speed="5">5x</button>
+        </div>
+        <div class="toolbar-group">
+          <button class="tbtn" id="btnZoomOut" title="Zoom keluar">−</button>
+          <button class="tbtn" id="btnZoomIn" title="Zoom masuk">+</button>
+          <button class="tbtn" id="btnCenter" title="Kembali ke tengah">⌖</button>
+        </div>
+        <button class="tbtn menu-toggle" id="btnToggleLeft" title="Menu editor">☰</button>
+        <button class="tbtn menu-toggle" id="btnToggleRight" title="Menu dewa">⚡</button>
+        <button class="tbtn fullscreen-btn" id="btnFullscreen" title="Layar penuh" aria-label="Layar penuh">⛶</button>
+      </div>
+
+      <aside id="leftPanel" class="panel left open">
+        <div class="panel-head"><span>🗺 MAP EDITOR</span><button class="xbtn" id="btnCloseLeft">×</button></div>
+        <div class="panel-body">
+          <div class="section-label">MEDAN</div>
+          <div class="btn-grid" id="terrainBtns"></div>
+          <div class="section-label">UKURAN KUAS</div>
+          <div class="btn-row" id="brushBtns"></div>
+          <div class="btn-row">
+            <button class="action" id="btnRandom">🏝 Pulau Acak</button>
+            <button class="action danger" id="btnClear">🗑 Hapus</button>
+          </div>
+          <div class="section-label">PERADABAN</div>
+          <div class="btn-row">
+            <button class="action primary" id="btnSpawn">🧑 Spawn Manusia</button>
+          </div>
+          <div class="btn-row">
+            <button class="action" id="btnPan">✋ Geser Peta</button>
+          </div>
+        </div>
+      </aside>
+
+      <aside id="rightPanel" class="panel right open">
+        <div class="panel-head"><span>⚡ DEWA</span><button class="xbtn" id="btnCloseRight">×</button></div>
+        <div class="panel-body">
+          <div class="section-label kingdom-heading"><span>👑 KERAJAAN</span><span id="kingdomCount"></span></div>
+          <div id="kingdomList" class="kingdom-list"></div>
+          <div class="section-label">INTERVENSI</div>
+          <div class="btn-grid" id="godBtns"></div>
+          <div class="hint-small">Ketuk peta untuk melepaskan kekuatan.</div>
+        </div>
+      </aside>
+
+      <div id="eventLog" class="log-box">
+        <div class="log-title">📜 EVENT LOG</div>
+        <div id="logLines"></div>
+      </div>
+
+      <div id="hint" class="hint-bar">Pilih alat, lalu ketuk peta. Geser 1 jari untuk menggeser peta saat alat <b>Geser Peta</b> aktif.</div>
+
+      <div id="victoryOverlay" class="victory-overlay">
+        <div class="victory-card" id="victoryCard">
+          <div class="victory-kicker">SIMULASI SELESAI</div>
+          <div class="victory-crown">👑</div>
+          <h2 id="victoryWinner">Kerajaan</h2>
+          <p id="victoryStats" class="victory-stats"></p>
+          <button class="victory-btn" id="btnPlayAgain">🔄 Main Lagi / Reset Peta</button>
+        </div>
+      </div>
+
+      <div id="rotateHint">
+        <div class="rotate-card">
+          <div class="rotate-icon">↻</div>
+          <h2>Putar Perangkat</h2>
+          <p>Game ini dioptimalkan untuk layar <b>landscape</b> (miring).</p>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
